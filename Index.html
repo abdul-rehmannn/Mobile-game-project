@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Dash Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white flex items-center justify-center p-4">
+  <div class="w-full max-w-4xl">
+    <div class="bg-white/5 border border-white/10 rounded-3xl shadow-2xl p-6 md:p-8 backdrop-blur">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-bold">Color Dash Challenge</h1>
+          <p class="text-slate-300 mt-2">Click the matching color before time runs out.</p>
+        </div>
+        <button id="restartBtn" class="px-5 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 font-semibold">Restart</button>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-black/20 rounded-2xl p-4 border border-white/10">
+          <div class="text-slate-400 text-sm">Score</div>
+          <div id="score" class="text-3xl font-bold">0</div>
+        </div>
+        <div class="bg-black/20 rounded-2xl p-4 border border-white/10">
+          <div class="text-slate-400 text-sm">Best</div>
+          <div id="best" class="text-3xl font-bold">0</div>
+        </div>
+        <div class="bg-black/20 rounded-2xl p-4 border border-white/10">
+          <div class="text-slate-400 text-sm">Streak</div>
+          <div id="streak" class="text-3xl font-bold">0</div>
+        </div>
+        <div class="bg-black/20 rounded-2xl p-4 border border-white/10">
+          <div class="text-slate-400 text-sm">Time</div>
+          <div id="time" class="text-3xl font-bold">10</div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 items-center">
+        <div class="bg-black/20 rounded-3xl p-6 border border-white/10">
+          <div class="text-slate-400 text-sm mb-2">Target color</div>
+          <div id="target" class="text-4xl font-black tracking-wide">RED</div>
+          <div id="message" class="mt-4 text-lg text-slate-300">Press start to begin.</div>
+          <button id="startBtn" class="mt-6 px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 font-semibold">Start Game</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <button class="color-btn h-24 rounded-3xl font-bold text-lg" data-color="red" style="background:#ef4444;">RED</button>
+          <button class="color-btn h-24 rounded-3xl font-bold text-lg" data-color="blue" style="background:#3b82f6;">BLUE</button>
+          <button class="color-btn h-24 rounded-3xl font-bold text-lg" data-color="green" style="background:#22c55e;">GREEN</button>
+          <button class="color-btn h-24 rounded-3xl font-bold text-lg" data-color="yellow" style="background:#eab308; color:#111827;">YELLOW</button>
+          <button class="color-btn h-24 rounded-3xl font-bold text-lg" data-color="purple" style="background:#a855f7;">PURPLE</button>
+          <button class="color-btn h-24 rounded-3xl font-bold text-lg" data-color="pink" style="background:#ec4899;">PINK</button>
+          <button class="color-btn h-24 rounded-3xl font-bold text-lg" data-color="orange" style="background:#f97316;">ORANGE</button>
+          <button class="color-btn h-24 rounded-3xl font-bold text-lg" data-color="cyan" style="background:#06b6d4;">CYAN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const colors = ['red','blue','green','yellow','purple','pink','orange','cyan'];
+const colorNames = { red:'RED', blue:'BLUE', green:'GREEN', yellow:'YELLOW', purple:'PURPLE', pink:'PINK', orange:'ORANGE', cyan:'CYAN' };
+let score = 0, best = 0, streak = 0, timeLeft = 10, active = false, timer = null, target = '';
+
+const scoreEl = document.getElementById('score');
+const bestEl = document.getElementById('best');
+const streakEl = document.getElementById('streak');
+const timeEl = document.getElementById('time');
+const targetEl = document.getElementById('target');
+const messageEl = document.getElementById('message');
+const startBtn = document.getElementById('startBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+function randomTarget() {
+  target = colors[Math.floor(Math.random() * colors.length)];
+  targetEl.textContent = colorNames[target];
+}
+
+function updateUI() {
+  scoreEl.textContent = score;
+  bestEl.textContent = best;
+  streakEl.textContent = streak;
+  timeEl.textContent = timeLeft;
+}
+
+function startGame() {
+  score = 0;
+  streak = 0;
+  timeLeft = 10;
+  active = true;
+  messageEl.textContent = 'Game started. Find the matching color!';
+  randomTarget();
+  updateUI();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (!active) return;
+    timeLeft--;
+    updateUI();
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+
+function endGame() {
+  active = false;
+  clearInterval(timer);
+  if (score > best) best = score;
+  updateUI();
+  messageEl.textContent = `Game over! Final score: ${score}`;
+}
+
+function nextRound(correct) {
+  if (correct) {
+    score++;
+    streak++;
+    best = Math.max(best, score);
+    timeLeft = Math.min(12, timeLeft + 1);
+    messageEl.textContent = 'Correct! Next color...';
+  } else {
+    streak = 0;
+    timeLeft = Math.max(0, timeLeft - 2);
+    messageEl.textContent = `Wrong! It was ${colorNames[target]}.`;
+  }
+  if (timeLeft <= 0) return endGame();
+  randomTarget();
+  updateUI();
+}
+
+document.querySelectorAll('.color-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!active) {
+      messageEl.textContent = 'Click Start Game first.';
+      return;
+    }
+    nextRound(btn.dataset.color === target);
+  });
+});
+
+startBtn.addEventListener('click', startGame);
+restartBtn.addEventListener('click', () => {
+  clearInterval(timer);
+  score = 0; streak = 0; timeLeft = 10; active = false;
+  best = Math.max(best, score);
+  targetEl.textContent = 'READY';
+  messageEl.textContent = 'Press start to begin.';
+  updateUI();
+});
+
+updateUI();
+</script>
+</body>
+</html>
